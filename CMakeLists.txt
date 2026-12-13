@@ -30,7 +30,7 @@ if(HZ_ENABLE_QT_GUI)
     )
   endif()
   list(APPEND _qt_hints ${_qt_candidates})
-  find_package(Qt6 QUIET COMPONENTS Widgets HINTS ${_qt_hints})
+  find_package(Qt6 QUIET COMPONENTS Widgets OPTIONAL_COMPONENTS Multimedia HINTS ${_qt_hints})
 endif()
 
 if(NOT CMAKE_BUILD_TYPE)
@@ -54,6 +54,12 @@ if(Qt6_FOUND)
   target_sources(huazhitumi PRIVATE src/qt_frontend.cpp)
   target_compile_definitions(huazhitumi PRIVATE HZ_QT_FRONTEND)
   target_link_libraries(huazhitumi PRIVATE Qt6::Widgets)
+  if(TARGET Qt6::Multimedia)
+    target_link_libraries(huazhitumi PRIVATE Qt6::Multimedia)
+    target_compile_definitions(huazhitumi PRIVATE HZ_QT_MULTIMEDIA)
+  else()
+    message(STATUS "Qt 6 Multimedia not found; background music disabled")
+  endif()
   add_custom_command(TARGET huazhitumi POST_BUILD
     COMMAND "${CMAKE_COMMAND}" -E make_directory
       "$<TARGET_FILE_DIR:huazhitumi>/assets/CascadiaCode-2407.24/ttf"
@@ -62,6 +68,16 @@ if(Qt6_FOUND)
       "$<TARGET_FILE_DIR:huazhitumi>/assets/CascadiaCode-2407.24/ttf/CascadiaMono.ttf"
     VERBATIM
   )
+  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/assets/bg.mp3")
+    add_custom_command(TARGET huazhitumi POST_BUILD
+      COMMAND "${CMAKE_COMMAND}" -E make_directory
+        "$<TARGET_FILE_DIR:huazhitumi>/assets"
+      COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+        "${CMAKE_CURRENT_SOURCE_DIR}/assets/bg.mp3"
+        "$<TARGET_FILE_DIR:huazhitumi>/assets/bg.mp3"
+      VERBATIM
+    )
+  endif()
   if(WIN32)
     set_target_properties(huazhitumi PROPERTIES WIN32_EXECUTABLE TRUE)
     find_program(QT_DEPLOY_TOOL windeployqt HINTS "${Qt6_DIR}/../../../bin" REQUIRED)

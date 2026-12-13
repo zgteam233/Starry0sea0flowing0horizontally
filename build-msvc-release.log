@@ -1,0 +1,11 @@
+'vswhere.exe' 不是内部或外部命令，也不是可运行的程序
+或批处理文件。
+**********************************************************************
+** Visual Studio 2026 Developer PowerShell v18.0
+** Copyright (c) 2026 Microsoft Corporation
+**********************************************************************
+Windows x64 | Release | msvc | Qt: C:\Qt\6.12.0\msvc2022_64
+-- Running vcpkg install
+Fetching registry information from https://github.com/microsoft/vcpkg (HEAD)...
+A suitable version of cmake was not found (required v4.4.3).
+Downloading https://github.com/Kitware/CMake/releases/download/v4.4.3/cmake-4.4.3-windows-x86_64.zip -> cmake-4.4.3-windows-x86_64.zip

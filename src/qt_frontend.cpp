@@ -4,6 +4,12 @@
 #include "input.h"
 
 #include <QApplication>
+#ifdef HZ_QT_MULTIMEDIA
+#include <QAudioOutput>
+#include <QFile>
+#include <QMediaPlayer>
+#include <QUrl>
+#endif
 #include <QColor>
 #include <QCloseEvent>
 #include <QCoreApplication>
@@ -507,6 +513,30 @@ private:
     int ansiState_ = 0;
 };
 
+#ifdef HZ_QT_MULTIMEDIA
+void startBackgroundMusic(QCoreApplication& app) {
+    const QString musicPath =
+        QCoreApplication::applicationDirPath() + QStringLiteral("/assets/bg.mp3");
+    if (!QFile::exists(musicPath)) {
+        qWarning() << "Background music not found:" << musicPath;
+        return;
+    }
+
+    auto* audioOutput = new QAudioOutput(&app);
+    audioOutput->setVolume(0.5f);
+    auto* player = new QMediaPlayer(&app);
+    player->setAudioOutput(audioOutput);
+    player->setLoops(QMediaPlayer::Infinite);
+    QObject::connect(player, &QMediaPlayer::errorOccurred, player,
+                     [](QMediaPlayer::Error error, const QString& message) {
+                         if (error != QMediaPlayer::NoError)
+                             qWarning() << "Background music error:" << message;
+                     });
+    player->setSource(QUrl::fromLocalFile(musicPath));
+    player->play();
+}
+#endif
+
 }  // namespace
 
 int runQtFrontend(int argc, char* argv[]) {
@@ -516,6 +546,9 @@ int runQtFrontend(int argc, char* argv[]) {
     std::streambuf* previousOutput = std::cout.rdbuf(&output);
 
     window.show();
+#ifdef HZ_QT_MULTIMEDIA
+    startBackgroundMusic(app);
+#endif
     std::thread gameThread([&app, &output, &window] {
         try {
             Game game;
